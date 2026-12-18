@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PissPatch: a guild-dispatch roguelike</title>
+  <meta name="description" content="Run an adventurers' guild on a hand-drawn island: send your team out on quests, roll the ball on the spider chart, and keep your guild alive one day at a time. Free to play in the browser." />
+  <meta name="theme-color" content="#3c3c4a" />
+  <meta name="color-scheme" content="light" />
+  <!-- installable web app (PLAN M11): manifest, icons, iOS home-screen tags -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PissPatch" />
+  <!-- social previews: these need absolute URLs (https://tomynguy.github.io/pisspatch-demo/ is filled in by tools/web/pwa.ts) -->
+  <link rel="canonical" href="https://tomynguy.github.io/pisspatch-demo/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PissPatch" />
+  <meta property="og:title" content="PissPatch: a guild-dispatch roguelike" />
+  <meta property="og:description" content="Run an adventurers' guild on a hand-drawn island. Send your team on quests, roll the ball on the spider chart, and keep the guild alive. Free in the browser." />
+  <meta property="og:url" content="https://tomynguy.github.io/pisspatch-demo/" />
+  <meta property="og:image" content="https://tomynguy.github.io/pisspatch-demo/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The PissPatch title over a hand-drawn island map" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href="./fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin />
+  <style>#map{position:fixed;inset:0}@font-face{font-family:PP Title;src:url(fonts/luckiest-guy.woff2)format("woff2");font-display:swap}@font-face{font-family:Gaegu;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/gaegu-700.woff2)format("woff2")}#boot{z-index:90;color:#494949;background:#d3d3d3;flex-direction:column;justify-content:center;align-items:center;gap:14px;font-family:Gaegu,Comic Sans MS,sans-serif;font-weight:700;transition:opacity .35s ease-out;display:flex;position:fixed;inset:0}#boot.done{opacity:0;pointer-events:none}#boot[data-leaving]{pointer-events:none}#boot .boot-liquid{width:100%;height:100%;position:absolute;inset:0}#boot .boot-name{clip:rect(0 0 0 0);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}#boot .boot-step{text-align:center;z-index:1;min-height:1.2em;font-size:22px;position:absolute;bottom:22px;left:0;right:0}</style>
+  <script type="module" crossorigin src="./assets/main-mbnvYvgp.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/vendor-CvYP-n1Y.js">
+  <link rel="modulepreload" crossorigin href="./assets/CanvasPool-dmUiEqvJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/State-Bokv3TVS.js">
+  <link rel="modulepreload" crossorigin href="./assets/canvasUtils-C4dOsLnR.js">
+  <link rel="modulepreload" crossorigin href="./assets/BatchableSprite-BDFKlzYU.js">
+  <link rel="modulepreload" crossorigin href="./assets/GCManagedHash-SC3jrRGy.js">
+  <link rel="modulepreload" crossorigin href="./assets/getTextureBatchBindGroup-CvgJFO8l.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphicsContext-Bw_RNtYj.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-C2P5DVUb.css">
+</head>
+<body>
+  <div id="map"></div>
+  <div id="ui"></div>
+  <div id="boot" data-testid="boot-screen" role="progressbar" aria-label="Loading PissPatch" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4">
+    <div class="boot-name">PissPatch</div>
+    <div class="boot-step" data-testid="boot-step">Loading the game…</div>
+    <noscript><div class="boot-step">PissPatch needs JavaScript to run.</div></noscript>
+  </div>
+  <script>
+    // The loading screen's liquid (creator, 2026-12-16): the screen fills with foaming yellow as the game loads, sloshing
+    // between the walls, and the big PISSPATCH (a darker yellow) shows wherever the liquid has risen past it. Plain
+    // script, so it runs before the game's code arrives. #boot's data-p (0..1, set by src/app/loading.ts) is the level;
+    // until the game's code sets it the level creeps up on its own. Stops when #boot is gone.
+    // (creator, 2026-12-16: "choppy": while the game's code loads and draws the map the page itself is busy for a second
+    // or two at a time, so the liquid runs in a worker on an OffscreenCanvas, which keeps moving meanwhile; where that
+    // isn't available it runs here as before.)
+    (function () {
+      var boot = document.getElementById('boot');
+      if (!boot || !window.requestAnimationFrame) return;
+
+      // The liquid itself: self-contained (it is also sent to the worker as text), reading S (level, leaving, size).
+      function liquid(cv, ctx, S, G, mk, done, shown) {
+        // (creator, 2026-12-16: it sloshes even under reduced motion, like the splash's boil: the motion is the point)
+        var still = false, fullAt = 0, doneSent = false, quick = 0;
+        var N = 72, h = [], v = [], W = 0, H = 0, dpr = 1;
+        for (var i = 0; i < N; i++) { h.push(0); v.push(0); }
+        var level = 0.02, t0 = G.performance.now() - (S.since || 0), last = t0, slosh = 0, energy = 1, lastSide = 0;
+        var drops = [], bubbles = [], P2 = G.Path2D, title = null, titleKey = '', titleY = 0, titleH = 0;
+        var raf = G.requestAnimationFrame ? function (f) { G.requestAnimationFrame(f); } : function (f) { G.setTimeout(function () { f(G.performance.now()); }, 16); };
+        function size() {
+          if (S.W === W && S.H === H && S.dpr === dpr) return;
+          W = S.W; H = S.H; dpr = S.dpr;
+          cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+        }
+        function target(now) {
+          var creep = 0.45 * (1 - Math.exp(-(now - t0) / 3500));
+          return Math.max(S.p || 0, creep, 0.04);
+        }
+        function step(dt, now) {
+          var want = target(now), before = level;
+          if (S.leaving) {
+            // loading is done: fill to the very top (a little past it, so no wave dips below), hold half a second, fade
+            level = Math.min(1.06, level + dt * 1.5);
+            if (level >= 1.06 && !fullAt) fullAt = now;
+            if (fullAt && now - fullAt > 500 && !doneSent) { doneSent = true; done(); }
+          } else level += (want - level) * Math.min(1, dt * 2.2);
+          // a rise stirs the liquid up; it settles again
+          energy = Math.min(2.4, energy * Math.exp(-dt * 0.35) + Math.abs(level - before) * 14);
+          if (still) { for (var s = 0; s < N; s++) { h[s] = 0; v[s] = 0; } return; }
+          // the slosh: the surface rocks from wall to wall; each time it peaks it slaps the wall and throws droplets
+          var period = 1.9, ph = ((now - t0) / 1000) * (2 * Math.PI / period);
+          slosh = Math.sin(ph) * (0.55 + 0.45 * Math.min(1, energy));
+          var side = Math.cos(ph) > 0 ? 1 : -1;
+          if (side !== lastSide) {
+            var wall = slosh > 0 ? 0 : N - 1;
+            v[wall] -= 9 * (0.5 + energy * 0.5);
+            for (var d = 0; d < 6 + energy * 6; d++) drops.push({ x: wall === 0 ? 4 + Math.random() * 18 : W - 4 - Math.random() * 18, y: 0, vx: (wall === 0 ? 1 : -1) * (40 + Math.random() * 120), vy: -(180 + Math.random() * 260) * (0.6 + energy * 0.25), r: 2 + Math.random() * 4.5, born: true });
+            lastSide = side;
+          }
+          var amp = Math.min(90, H * 0.1) * (0.7 + 0.3 * Math.min(1, energy));
+          for (var k = 0; k < N; k++) {
+            var tilt = slosh * amp * ((k / (N - 1)) - 0.5) * 2;
+            var acc = 26 * (tilt - h[k]) - 3.2 * v[k];
+            v[k] += acc * dt; h[k] += v[k] * dt * 8;
+          }
+          for (var pass = 0; pass < 6; pass++) {
+            for (var a = 0; a < N; a++) {
+              if (a > 0) { var dl = 0.12 * (h[a] - h[a - 1]); v[a - 1] += dl; }
+              if (a < N - 1) { var dr = 0.12 * (h[a] - h[a + 1]); v[a + 1] += dr; }
+            }
+          }
+          // bubbles rising through it, popping at the top
+          if (Math.random() < dt * 14) bubbles.push({ x: Math.random() * W, y: H + 8, r: 1.5 + Math.random() * 5, vy: 40 + Math.random() * 70, wob: Math.random() * 6 });
+        }
+        var tNow = 0;
+        function surfaceY(x) {
+          var f = (x / W) * (N - 1), k = Math.max(0, Math.min(N - 2, Math.floor(f))), u = f - k;
+          // the slosh, plus waves always rolling across it (two trains, one each way)
+          var roll = 11 * Math.sin(x * 0.011 - tNow * 2.3) + 6 * Math.sin(x * 0.027 + tNow * 3.4) + 3 * Math.sin(x * 0.06 - tNow * 5.1);
+          return H * (1 - level) - (h[k] * (1 - u) + h[k + 1] * u) - roll;
+        }
+        // the liquid's outline, built once a frame and used for the fill and the clip
+        function outline(p) {
+          p.moveTo(0, H + 2);
+          for (var x = 0; x <= W; x += Math.max(4, W / 160)) p.lineTo(x, surfaceY(x));
+          p.lineTo(W, surfaceY(W));
+          p.lineTo(W, H + 2);
+          p.closePath();
+          return p;
+        }
+        // the name, drawn once (again when the size changes or the title font arrives) and stamped each frame
+        function titleImage() {
+          var key = W + 'x' + H + '@' + dpr + (S.fontReady ? '+' : '');
+          if (key === titleKey) return;
+          titleKey = key;
+          var fs = Math.min(W * 0.15, H * 0.3);
+          titleH = Math.ceil(fs * 1.6); titleY = H / 2 - titleH / 2;
+          title = mk(Math.max(1, Math.round(W * dpr)), Math.max(1, Math.round(titleH * dpr)));
+          var tc = title && title.getContext('2d');
+          if (!tc) { title = null; return; }
+          tc.setTransform(dpr, 0, 0, dpr, 0, 0);
+          // (the title font is named only once it has arrived: a worker's canvas remembers what a font name meant the
+          // first time it was used, so naming it early would keep the stand-in)
+          tc.font = fs + (S.fontReady ? "px 'PP Title', 'Arial Black', sans-serif" : "px 'Arial Black', sans-serif");
+          tc.textAlign = 'center'; tc.textBaseline = 'middle';
+          tc.fillStyle = '#c99406';
+          tc.fillText('PISSPATCH', W / 2, titleH / 2);
+          tc.lineWidth = Math.max(2, fs / 30);
+          tc.strokeStyle = '#a87905';
+          tc.strokeText('PISSPATCH', W / 2, titleH / 2);
+        }
+        function draw(now) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          var top = H * (1 - level) - 60;
+          var g = ctx.createLinearGradient(0, top, 0, H);
+          g.addColorStop(0, '#ffe23d'); g.addColorStop(0.5, '#f9cf1c'); g.addColorStop(1, '#eab308');
+          var shape = P2 ? outline(new P2()) : null;
+          if (!shape) { ctx.beginPath(); outline(ctx); }
+          ctx.fillStyle = g;
+          if (shape) ctx.fill(shape); else ctx.fill();
+          // the name, a darker yellow, only where the liquid has reached it
+          ctx.save();
+          if (shape) ctx.clip(shape); else { ctx.beginPath(); outline(ctx); ctx.clip(); }
+          titleImage();
+          if (title) ctx.drawImage(title, 0, titleY, W, titleH);
+          // bubbles inside
+          ctx.fillStyle = 'rgba(255, 246, 190, 0.55)';
+          ctx.beginPath();
+          for (var b = bubbles.length - 1; b >= 0; b--) {
+            var bb = bubbles[b], bx = bb.x + Math.sin(bb.y / 30 + bb.wob) * 3;
+            ctx.moveTo(bx + bb.r, bb.y); ctx.arc(bx, bb.y, bb.r, 0, 6.283);
+          }
+          ctx.fill();
+          ctx.restore();
+          // the foam along the top: a crowd of pale bubbles riding the surface (one path, one fill)
+          var t = (now - t0) / 1000;
+          ctx.fillStyle = '#fff6c4';
+          ctx.beginPath();
+          for (var x = -10; x <= W + 10; x += 13) {
+            var r = 7 + 5 * Math.sin(x * 0.07 + t * 2.1) * Math.sin(x * 0.031 - t * 1.3) + 3 * Math.sin(x * 0.19 + t * 3.7);
+            var y = surfaceY(Math.max(0, Math.min(W, x))) + 2, r1 = Math.max(3, r), r2 = Math.max(2, r * 0.6);
+            ctx.moveTo(x + r1, y); ctx.arc(x, y, r1, 0, 6.283);
+            ctx.moveTo(x + 6 + r2, y + 5); ctx.arc(x + 6, y + 5, r2, 0, 6.283);
+          }
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (var x2 = 0; x2 <= W; x2 += 8) { var y2 = surfaceY(x2) - 3; if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2); }
+          ctx.stroke();
+          // droplets thrown off the walls
+          ctx.fillStyle = '#ffe866';
+          ctx.beginPath();
+          for (var q = 0; q < drops.length; q++) { var dd = drops[q]; ctx.moveTo(dd.x + dd.r, dd.y); ctx.arc(dd.x, dd.y, dd.r, 0, 6.283); }
+          ctx.fill();
+        }
+        function frame(now) {
+          if (S.stop) return;
+          // (going smoothly: three quick frames in a row; then the page may start its heavy work)
+          if (quick < 3) { quick = now - last > 50 ? 0 : quick + 1; if (quick === 3) shown(); }
+          if (S.frames && S.frames.length < 4000) S.frames.push(G.performance.timeOrigin + now);
+          size();
+          var dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          tNow = (now - t0) / 1000;
+          step(dt, now);
+          for (var q = drops.length - 1; q >= 0; q--) {
+            var d = drops[q];
+            if (d.born) { d.y = surfaceY(d.x) - 4; d.born = false; }
+            d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+            if (d.vy > 0 && d.y > surfaceY(Math.max(0, Math.min(W, d.x)))) drops.splice(q, 1);
+          }
+          for (var b = bubbles.length - 1; b >= 0; b--) {
+            var bb = bubbles[b];
+            bb.y -= bb.vy * dt;
+            if (bb.y < surfaceY(Math.max(0, Math.min(W, bb.x))) + 6) bubbles.splice(b, 1);
+          }
+          draw(now);
+          raf(frame);
+        }
+        raf(frame);
+      }
+
+      var t0 = performance.now();
+      // src/app/loading.ts's nextPaint() waits for this before the heavy work (making the world): in Chrome a worker's
+      // canvas only keeps drawing on its own once the page has shown its first frames, so the page lets that happen first
+      var shownNow;
+      window.__bootLiquidShown = new Promise(function (r) { shownNow = r; });
+      function sizeOf() { return { W: boot.clientWidth, H: boot.clientHeight, dpr: Math.min(window.devicePixelRatio || 1, 1.5) }; }
+      function attrs() { return { p: Number(boot.getAttribute('data-p') || 0), leaving: boot.hasAttribute('data-leaving') }; }
+      // full, held half a second: fade the screen and take it away
+      function finish() {
+        if (boot.classList.contains('done')) return;
+        boot.classList.add('done');
+        setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 400);
+      }
+      function canvas() {
+        var cv = document.createElement('canvas');
+        cv.className = 'boot-liquid';
+        cv.setAttribute('aria-hidden', 'true');
+        boot.insertBefore(cv, boot.firstChild);
+        return cv;
+      }
+      var send = function () {}, worker = null, onMain = false;
+      // the fallback: run it here, on the page
+      function runHere() {
+        if (onMain) return;
+        onMain = true;
+        if (worker) { worker.terminate(); worker = null; }
+        var old = boot.querySelector('canvas.boot-liquid');
+        if (old) old.parentNode.removeChild(old);
+        var cv = canvas(), ctx = cv.getContext('2d');
+        if (!ctx) return;
+        var S = sizeOf(), a = attrs(), k;
+        for (k in a) S[k] = a[k];
+        send = function (m) { for (var j in m) S[j] = m[j]; };
+        var mk = function (w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+        if (document.fonts && document.fonts.load) document.fonts.load("10px 'PP Title'").then(function () { S.fontReady = true; }, function () {});
+        shownNow();
+        liquid(cv, ctx, S, window, mk, finish, function () {});
+      }
+      var cv0 = canvas();
+      try {
+        if (!window.Worker || !window.OffscreenCanvas || !cv0.transferControlToOffscreen || !window.Blob || !window.URL) throw 0;
+        var src = 'var S={frames:[]},run=' + liquid.toString() + ';\n' +
+          'self.onmessage=function(e){var m=e.data,k;if(!m.cv){for(k in m)S[k]=m[k];return;}' +
+          'for(k in m)if(k!=="cv"&&k!=="font")S[k]=m[k];' +
+          'if(self.FontFace&&self.fonts&&m.font){try{var ff=new FontFace("PP Title","url("+JSON.stringify(m.font)+")");self.fonts.add(ff);ff.load().then(function(){S.fontReady=true;},function(){});}catch(x){}}' +
+          'var ctx=m.cv.getContext("2d");if(!ctx){self.postMessage({fail:true});return;}' +
+          'run(m.cv,ctx,S,self,function(w,h){return new OffscreenCanvas(w,h);},function(){self.postMessage({done:true,frames:S.frames});},function(){self.postMessage({shown:true});});};';
+        var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        worker = new Worker(url);
+        URL.revokeObjectURL(url);
+        worker.onmessage = function (e) {
+          var m = e.data;
+          if (m.fail) runHere();
+          if (m.shown) shownNow();
+          if (m.done) {
+            // (for the frame-pacing check: when each frame was drawn, in this page's clock)
+            window.__bootFrames = (m.frames || []).map(function (t) { return t - performance.timeOrigin; });
+            finish();
+          }
+        };
+        worker.onerror = function () { if (!boot.classList.contains('done')) runHere(); };
+        var off = cv0.transferControlToOffscreen();
+        var fontLink = document.querySelector('link[rel="preload"][as="font"]');
+        var init = sizeOf(), a0 = attrs(), k0;
+        for (k0 in a0) init[k0] = a0[k0];
+        init.cv = off; init.since = performance.now() - t0; init.font = fontLink ? fontLink.href : '';
+        worker.postMessage(init, [off]);
+        send = function (m) { if (worker) worker.postMessage(m); };
+      } catch (err) {
+        runHere();
+      }
+      new MutationObserver(function () { send(attrs()); }).observe(boot, { attributes: true, attributeFilter: ['data-p', 'data-leaving'] });
+      window.addEventListener('resize', function () { send(sizeOf()); });
+      // gone: stop drawing
+      new MutationObserver(function (_, o) {
+        if (document.body.contains(boot)) return;
+        o.disconnect();
+        send({ stop: true });
+        if (worker) { worker.terminate(); worker = null; }
+      }).observe(document.body, { childList: true });
+    })();
+  </script>
+</body>
+</html>

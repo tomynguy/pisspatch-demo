@@ -1,0 +1,329 @@
+{
+  "note": "Made by tools/art/cutTrees.py. anchor = trunk centre at the middle of its shadow; foot is relative to the anchor at scale 1 (as scatter.ts FOOT).",
+  "trees": [
+    {
+      "id": "tinytiles.oak_1",
+      "animated": "tinytiles.oak_1_animated",
+      "species": "oak",
+      "w": 52,
+      "h": 53,
+      "anchor": [
+        26,
+        47
+      ],
+      "foot": {
+        "cx": 2.5,
+        "cy": -2.5,
+        "rx": 12.0,
+        "top": -45,
+        "canopyRx": 24.0
+      },
+      "source": {
+        "sheet": "env_trees_oaks",
+        "box": [
+          29,
+          56,
+          81,
+          109
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.oak_2",
+      "animated": "tinytiles.oak_2_animated",
+      "species": "oak",
+      "w": 58,
+      "h": 58,
+      "anchor": [
+        29,
+        52
+      ],
+      "foot": {
+        "cx": -0.5,
+        "cy": -2.5,
+        "rx": 15.0,
+        "top": -50,
+        "canopyRx": 27.0
+      },
+      "source": {
+        "sheet": "env_trees_oaks",
+        "box": [
+          76,
+          34,
+          134,
+          92
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.oak_3",
+      "animated": "tinytiles.oak_3_animated",
+      "species": "oak",
+      "w": 58,
+      "h": 59,
+      "anchor": [
+        28,
+        52
+      ],
+      "foot": {
+        "cx": 2.5,
+        "cy": -1.5,
+        "rx": 12.0,
+        "top": -50,
+        "canopyRx": 27.0
+      },
+      "source": {
+        "sheet": "env_trees_oaks",
+        "box": [
+          94,
+          90,
+          152,
+          149
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.oak_4",
+      "animated": "tinytiles.oak_4_animated",
+      "species": "oak",
+      "w": 53,
+      "h": 54,
+      "anchor": [
+        27,
+        47
+      ],
+      "foot": {
+        "cx": 3.0,
+        "cy": -1.0,
+        "rx": 11.5,
+        "top": -45,
+        "canopyRx": 24.5
+      },
+      "source": {
+        "sheet": "env_trees_oaks",
+        "box": [
+          119,
+          8,
+          172,
+          62
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.oak_5",
+      "animated": "tinytiles.oak_5_animated",
+      "species": "oak",
+      "w": 55,
+      "h": 58,
+      "anchor": [
+        27,
+        52
+      ],
+      "foot": {
+        "cx": 5.0,
+        "cy": -0.5,
+        "rx": 11.5,
+        "top": -50,
+        "canopyRx": 25.5
+      },
+      "source": {
+        "sheet": "env_trees_oaks",
+        "box": [
+          133,
+          61,
+          188,
+          119
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.oak_6",
+      "animated": "tinytiles.oak_6_animated",
+      "species": "oak",
+      "w": 53,
+      "h": 52,
+      "anchor": [
+        25,
+        45
+      ],
+      "foot": {
+        "cx": 2.5,
+        "cy": -0.5,
+        "rx": 14.0,
+        "top": -43,
+        "canopyRx": 24.5
+      },
+      "source": {
+        "sheet": "env_trees_oaks",
+        "box": [
+          180,
+          42,
+          233,
+          94
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.pine_1",
+      "animated": "tinytiles.pine_1_animated",
+      "species": "pine",
+      "w": 39,
+      "h": 65,
+      "anchor": [
+        18,
+        59
+      ],
+      "foot": {
+        "cx": 0.0,
+        "cy": -0.5,
+        "rx": 12.5,
+        "top": -57,
+        "canopyRx": 17.5
+      },
+      "source": {
+        "sheet": "env_trees_pines",
+        "box": [
+          13,
+          35,
+          52,
+          100
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.pine_2",
+      "animated": "tinytiles.pine_2_animated",
+      "species": "pine",
+      "w": 37,
+      "h": 65,
+      "anchor": [
+        17,
+        57
+      ],
+      "foot": {
+        "cx": 2.0,
+        "cy": 0.5,
+        "rx": 14.5,
+        "top": -55,
+        "canopyRx": 16.5
+      },
+      "source": {
+        "sheet": "env_trees_pines",
+        "box": [
+          47,
+          55,
+          84,
+          120
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.pine_3",
+      "animated": "tinytiles.pine_3_animated",
+      "species": "pine",
+      "w": 38,
+      "h": 67,
+      "anchor": [
+        17,
+        60
+      ],
+      "foot": {
+        "cx": 2.5,
+        "cy": -2.0,
+        "rx": 14.0,
+        "top": -58,
+        "canopyRx": 17.0
+      },
+      "source": {
+        "sheet": "env_trees_pines",
+        "box": [
+          90,
+          50,
+          128,
+          117
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.pine_4",
+      "animated": "tinytiles.pine_4_animated",
+      "species": "pine",
+      "w": 39,
+      "h": 66,
+      "anchor": [
+        18,
+        58
+      ],
+      "foot": {
+        "cx": 3.0,
+        "cy": -1.5,
+        "rx": 13.5,
+        "top": -56,
+        "canopyRx": 17.5
+      },
+      "source": {
+        "sheet": "env_trees_pines",
+        "box": [
+          116,
+          76,
+          155,
+          142
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.pine_5",
+      "animated": "tinytiles.pine_5_animated",
+      "species": "pine",
+      "w": 38,
+      "h": 65,
+      "anchor": [
+        17,
+        58
+      ],
+      "foot": {
+        "cx": 4.5,
+        "cy": 0.0,
+        "rx": 14.0,
+        "top": -56,
+        "canopyRx": 16.5
+      },
+      "source": {
+        "sheet": "env_trees_pines",
+        "box": [
+          150,
+          51,
+          188,
+          116
+        ]
+      }
+    },
+    {
+      "id": "tinytiles.pine_6",
+      "animated": "tinytiles.pine_6_animated",
+      "species": "pine",
+      "w": 39,
+      "h": 64,
+      "anchor": [
+        18,
+        57
+      ],
+      "foot": {
+        "cx": 1.5,
+        "cy": -1.0,
+        "rx": 13.0,
+        "top": -55,
+        "canopyRx": 17.5
+      },
+      "source": {
+        "sheet": "env_trees_pines",
+        "box": [
+          197,
+          40,
+          236,
+          104
+        ]
+      }
+    }
+  ]
+}
